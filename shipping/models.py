@@ -32,7 +32,7 @@ class Shipment(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return f"{self.tracking_number} - {self.receiver_name}"
+        return f"{self.tracking_number or 'No tracking'} - {self.receiver_name}"
 
     def save(self, *args, **kwargs):
         if not self.tracking_number:
@@ -40,20 +40,6 @@ class Shipment(models.Model):
             import string
             self.tracking_number = ''.join(random.choices(string.ascii_uppercase + string.digits, k=12))
         super().save(*args, **kwargs)
-
-class TrackingHistory(models.Model):
-    shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
-    status = models.CharField(max_length=20, choices=Shipment.STATUS_CHOICES)
-    location = models.CharField(max_length=200)
-    message = models.TextField(blank=True)
-    timestamp = models.DateTimeField(default=timezone.now)
-
-    def __str__(self):
-        return f"{self.shipment.tracking_number} - {self.status} at {self.location}"
-
-    class Meta:
-        ordering = ['-timestamp']
-from django.utils import timezone
 
 class TrackingHistory(models.Model):
     shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
