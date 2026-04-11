@@ -1,71 +1,56 @@
 from django.db import models
-
-class ShippingService(models.Model):
-    name = models.CharField(max_length=100)                    # e.g., "Express Delivery"
-    description = models.TextField()                           # Details about the service
-    price = models.DecimalField(max_digits=10, decimal_places=2)  # Price in Naira
-    delivery_days = models.IntegerField()                      # Estimated days to deliver
-    is_available = models.BooleanField(default=True)
-
-    def _str_(self):
-        return self.name
-
-    class Meta:
-        verbose_name_plural = "Shipping Services"
-from django.db import models
 import uuid
+from django.utils import timezone
 
 class ShippingService(models.Model):
     name = models.CharField(max_length=100)
     description = models.TextField()
     price = models.DecimalField(max_digits=10, decimal_places=2)
-    delivery_days = models.IntegerField()
-    is_available = models.BooleanField(default=True)
+    estimated_days = models.IntegerField()
 
-    def _str_(self):
+    def __str__(self):
         return self.name
 
-    class Meta:
-        verbose_name_plural = "Shipping Services"
-
-
 class Shipment(models.Model):
-    # Auto-generated unique tracking number
-    tracking_number = models.CharField(
-        max_length=20, 
-        unique=True, 
-        editable=False,
-        default=uuid.uuid4().hex[:12].upper()   # Generates something like "A1B2C3D4E5F6"
-    )
-    
-    service = models.ForeignKey(ShippingService, on_delete=models.PROTECT)
-    
-    # Customer details
+    STATUS_CHOICES = [
+        ('pending', 'Pending'),
+        ('processing', 'Processing'),
+        ('shipped', 'Shipped'),
+        ('in_transit', 'In Transit'),
+        ('delivered', 'Delivered'),
+    ]
+
+    tracking_number = models.CharField(max_length=20, unique=True, editable=False)
+    service = models.ForeignKey(ShippingService, on_delete=models.CASCADE)
     customer_name = models.CharField(max_length=100)
-    sender_address = models.TextField()
+    customer_email = models.EmailField()
+    receiver_name = models.CharField(max_length=100)
     receiver_address = models.TextField()
-    receiver_phone = models.CharField(max_length=15)
-    
-    # Order details
-    weight = models.DecimalField(max_digits=6, decimal_places=2, help_text="Weight in kg")
-    status = models.CharField(
-        max_length=20,
-        choices=[
-            ('pending', 'Pending'),
-            ('processing', 'Processing'),
-            ('shipped', 'Shipped'),
-            ('in_transit', 'In Transit'),
-            ('delivered', 'Delivered'),
-            ('cancelled', 'Cancelled'),
-        ],
-        default='pending'
-    )
-    
+    receiver_phone = models.CharField(max_length=20)
+    weight = models.DecimalField(max_digits=6, decimal_places=2)
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
-    def _str_(self):
-        return f"{self.tracking_number} - {self.customer_name}"
+    def __str__(self):
+        return f"{self.tracking_number} - {self.receiver_name}"
+
+    def save(self, *args, **kwargs):
+        if not self.tracking_number:
+            self.tracking_number = uuid.uuid4().hex[:20].upper()
+        super().save(*args, **kwargs)
 
     class Meta:
         ordering = ['-created_at']
+class TrackingHistory(models.Model):
+    shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
+    status = models.CharField(max_length=20, choices=Shipment.STATUS_CHOICES)
+    location = models.CharField(max_length=200)   # e.g. "Lagos Hub - Nigeria", "Dubai International Airport", "New York Distribution Center", "Delivered in Accra - Ghana"
+    message = models.TextField(blank=True)        # Optional note like "Cleared customs" or "In transit via air"
+    timestamp = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.shipment.tracking_number} - {self.status} at {self.location}"
+
+    class Meta:
+        ordering = ['-timestamp']

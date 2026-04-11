@@ -2,55 +2,139 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Track Shipment - Shipping Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Track Shipment - ShipGlobal</title>
     <style>
-        body { font-family: Arial, sans-serif; text-align: center; padding: 50px; background: #f8f9fa; }
-        h1 { color: #007bff; }
-        .form-container { max-width: 500px; margin: 0 auto; }
-        input[type="text"] { width: 100%; padding: 12px; font-size: 18px; margin: 10px 0; }
-        button { padding: 12px 30px; background: #007bff; color: white; border: none; font-size: 18px; cursor: pointer; }
-        .result { margin-top: 30px; padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.1); }
-        .status { font-size: 24px; font-weight: bold; padding: 10px; border-radius: 5px; }
-        .pending { background: #fff3cd; color: #856404; }
-        .shipped, .in_transit { background: #d4edda; color: #155724; }
-        .delivered { background: #d1ecf1; color: #0c5460; }
+        body {
+            font-family: Arial, sans-serif;
+            background: #f8f9fa;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #007bff;
+            text-align: center;
+        }
+        .form {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        input[type="text"] {
+            padding: 12px;
+            width: 300px;
+            font-size: 1.1em;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+        }
+        button {
+            padding: 12px 24px;
+            background: #007bff;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 1.1em;
+            cursor: pointer;
+        }
+        .shipment-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        .timeline {
+            position: relative;
+            max-width: 800px;
+            margin: 40px auto;
+        }
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 50px;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #007bff;
+        }
+        .timeline-item {
+            position: relative;
+            margin-bottom: 30px;
+            padding-left: 100px;
+        }
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: 42px;
+            top: 10px;
+            width: 16px;
+            height: 16px;
+            background: #007bff;
+            border-radius: 50%;
+            border: 3px solid white;
+            box-shadow: 0 0 0 4px #007bff;
+        }
+        .timeline-date {
+            font-size: 0.9em;
+            color: #666;
+        }
+        .timeline-location {
+            font-weight: bold;
+            color: #007bff;
+        }
+        .status-pending { color: #ffc107; }
+        .status-processing { color: #17a2b8; }
+        .status-shipped { color: #007bff; }
+        .status-in_transit { color: #fd7e14; }
+        .status-delivered { color: #28a745; }
     </style>
 </head>
 <body>
-    <h1>Track Your Shipment</h1>
-    <p>Enter your tracking number below</p>
+    <div class="container">
+        <h1>Track Your Shipment</h1>
+        
+        {% if error %}
+            <p style="color: red; text-align: center;">{{ error }}</p>
+        {% endif %}
 
-    <div class="form-container">
-        <form method="post">
-            {% csrf_token %}
-            <input type="text" name="tracking_number" placeholder="e.g. A1B2C3D4E5F6" value="{{ tracking_number|default:'' }}" required>
-            <br><br>
-            <button type="submit">Track Shipment</button>
-        </form>
-    </div>
+        <div class="form">
+            <form method="post">
+                {% csrf_token %}
+                <input type="text" name="tracking_number" placeholder="Enter Tracking Number" required>
+                <button type="submit">Track</button>
+            </form>
+        </div>
 
-    {% if error %}
-        <p style="color: red; margin-top: 20px;">{{ error }}</p>
-    {% endif %}
-
-    {% if shipment %}
-        <div class="result">
-            <h2>Shipment Details</h2>
-            <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
-            <p><strong>Customer:</strong> {{ shipment.customer_name }}</p>
-            <p><strong>Service:</strong> {{ shipment.service.name }}</p>
-            <p><strong>Receiver:</strong> {{ shipment.receiver_address }}</p>
-            <p><strong>Weight:</strong> {{ shipment.weight }} kg</p>
-            
-            <div class="status 
-                {% if shipment.status == 'delivered' %}delivered
-                {% elif shipment.status == 'shipped' or shipment.status == 'in_transit' %}shipped
-                {% else %}pending{% endif %}">
-                Status: {{ shipment.get_status_display }}
+        {% if shipment %}
+            <div class="shipment-info">
+                <h2>Shipment Details</h2>
+                <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
+                <p><strong>Status:</strong> <span class="status-{{ shipment.status }}">{{ shipment.get_status_display }}</span></p>
+                <p><strong>Service:</strong> {{ shipment.service.name }}</p>
+                <p><strong>Receiver:</strong> {{ shipment.receiver_name }} ({{ shipment.receiver_address }})</p>
             </div>
 
-            <p><strong>Created:</strong> {{ shipment.created_at|date:"d M Y, H:i" }}</p>
-        </div>
-    {% endif %}
+            <h2>Shipment History</h2>
+            <div class="timeline">
+                {% for entry in history %}
+                    <div class="timeline-item">
+                        <div class="timeline-date">{{ entry.timestamp|date:"d M Y, H:i" }}</div>
+                        <div class="timeline-location status-{{ entry.status }}">{{ entry.get_status_display }} — {{ entry.location }}</div>
+                        {% if entry.message %}
+                            <p>{{ entry.message }}</p>
+                        {% endif %}
+                    </div>
+                {% empty %}
+                    <p>No history available yet.</p>
+                {% endfor %}
+            </div>
+        {% endif %}
+    </div>
 </body>
 </html>
