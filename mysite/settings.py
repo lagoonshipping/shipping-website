@@ -113,4 +113,4 @@ USE_TZ = True
 
 # Static files (CSS, JavaScript, Images)
 STATIC_URL = 'static/'
-STATIC_ROOT = '/home/shippinghub/shipping-website/static'
+STATIC_ROOT = '/home/Lagoonshipping/shipping-website/staticfiles'
