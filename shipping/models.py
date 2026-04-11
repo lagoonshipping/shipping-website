@@ -45,8 +45,8 @@ class Shipment(models.Model):
 class TrackingHistory(models.Model):
     shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
     status = models.CharField(max_length=20, choices=Shipment.STATUS_CHOICES)
-    location = models.CharField(max_length=200)   # e.g. "Lagos Hub - Nigeria", "Dubai International Airport", "New York Distribution Center", "Delivered in Accra - Ghana"
-    message = models.TextField(blank=True)        # Optional note like "Cleared customs" or "In transit via air"
+    location = models.CharField(max_length=200)   # Global locations: "Lagos Hub", "Dubai Airport", "New York Distribution Center", etc.
+    message = models.TextField(blank=True)
     timestamp = models.DateTimeField(default=timezone.now)
 
     def __str__(self):

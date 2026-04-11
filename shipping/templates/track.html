@@ -12,42 +12,40 @@
             padding: 20px;
         }
         .container {
-            max-width: 800px;
+            max-width: 900px;
             margin: 0 auto;
             background: white;
             padding: 30px;
-            border-radius: 10px;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.1);
         }
-        h1 {
-            color: #007bff;
-            text-align: center;
-        }
+        h1 { color: #007bff; text-align: center; margin-bottom: 30px; }
         .form {
             text-align: center;
             margin-bottom: 40px;
         }
         input[type="text"] {
-            padding: 12px;
-            width: 300px;
+            padding: 14px;
+            width: 340px;
             font-size: 1.1em;
             border: 2px solid #ddd;
-            border-radius: 5px;
+            border-radius: 8px;
         }
         button {
-            padding: 12px 24px;
+            padding: 14px 30px;
             background: #007bff;
             color: white;
             border: none;
-            border-radius: 5px;
+            border-radius: 8px;
             font-size: 1.1em;
             cursor: pointer;
+            margin-left: 10px;
         }
         .shipment-info {
             background: #f8f9fa;
             padding: 20px;
             border-radius: 8px;
-            margin-bottom: 30px;
+            margin-bottom: 40px;
         }
         .timeline {
             position: relative;
@@ -60,39 +58,40 @@
             left: 50px;
             top: 0;
             bottom: 0;
-            width: 4px;
+            width: 6px;
             background: #007bff;
+            border-radius: 3px;
         }
         .timeline-item {
             position: relative;
-            margin-bottom: 30px;
-            padding-left: 100px;
+            margin-bottom: 35px;
+            padding-left: 110px;
         }
         .timeline-item::before {
             content: '';
             position: absolute;
             left: 42px;
-            top: 10px;
-            width: 16px;
-            height: 16px;
-            background: #007bff;
+            top: 12px;
+            width: 18px;
+            height: 18px;
+            background: white;
+            border: 4px solid #007bff;
             border-radius: 50%;
-            border: 3px solid white;
-            box-shadow: 0 0 0 4px #007bff;
         }
         .timeline-date {
-            font-size: 0.9em;
+            font-size: 0.95em;
             color: #666;
         }
         .timeline-location {
             font-weight: bold;
             color: #007bff;
+            font-size: 1.1em;
         }
         .status-pending { color: #ffc107; }
         .status-processing { color: #17a2b8; }
         .status-shipped { color: #007bff; }
         .status-in_transit { color: #fd7e14; }
-        .status-delivered { color: #28a745; }
+        .status-delivered { color: #28a745; font-weight: bold; }
     </style>
 </head>
 <body>
@@ -113,25 +112,24 @@
 
         {% if shipment %}
             <div class="shipment-info">
-                <h2>Shipment Details</h2>
-                <p><strong>Tracking Number:</strong> {{ shipment.tracking_number }}</p>
-                <p><strong>Status:</strong> <span class="status-{{ shipment.status }}">{{ shipment.get_status_display }}</span></p>
+                <h2>Shipment #{{ shipment.tracking_number }}</h2>
+                <p><strong>Current Status:</strong> <span class="status-{{ shipment.status }}">{{ shipment.get_status_display }}</span></p>
                 <p><strong>Service:</strong> {{ shipment.service.name }}</p>
-                <p><strong>Receiver:</strong> {{ shipment.receiver_name }} ({{ shipment.receiver_address }})</p>
+                <p><strong>Receiver:</strong> {{ shipment.receiver_name }} — {{ shipment.receiver_address }}</p>
             </div>
 
-            <h2>Shipment History</h2>
+            <h2>Shipment Journey Timeline</h2>
             <div class="timeline">
                 {% for entry in history %}
                     <div class="timeline-item">
-                        <div class="timeline-date">{{ entry.timestamp|date:"d M Y, H:i" }}</div>
+                        <div class="timeline-date">{{ entry.timestamp|date:"d M Y • H:i" }}</div>
                         <div class="timeline-location status-{{ entry.status }}">{{ entry.get_status_display }} — {{ entry.location }}</div>
                         {% if entry.message %}
                             <p>{{ entry.message }}</p>
                         {% endif %}
                     </div>
                 {% empty %}
-                    <p>No history available yet.</p>
+                    <p style="text-align:center; color:#666;">No tracking updates yet. History will appear here as the shipment moves around the globe.</p>
                 {% endfor %}
             </div>
         {% endif %}
