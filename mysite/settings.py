@@ -4,7 +4,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 SECRET_KEY = 'django-insecure-temp-key-for-now-change-in-production'
 
-DEBUG = True   # We set this to True to see the exact error
+DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
