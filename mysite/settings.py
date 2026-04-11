@@ -2,9 +2,9 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
-SECRET_KEY = 'django-insecure-change-this-in-production'
+SECRET_KEY = 'django-insecure-temp-key-for-now-change-in-production'
 
-DEBUG = True   # Temporarily True to see exact error
+DEBUG = True   # We set this to True to see the exact error
 
 ALLOWED_HOSTS = ['*']
 
