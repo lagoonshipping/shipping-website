@@ -2,60 +2,100 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>Shipping Website</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShipGlobal - Fast & Reliable Delivery</title>
     <style>
         body {
-            font-family: Arial, sans-serif;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            line-height: 1.6;
+        }
+        .hero {
             text-align: center;
             padding: 100px 20px;
-            background-color: #f8f9fa;
-            margin: 0;
+            background: linear-gradient(rgba(0,123,255,0.9), rgba(0,123,255,0.8)), url('https://source.unsplash.com/random/1600x900/?shipping,global') center/cover no-repeat;
+            color: white;
         }
         h1 {
-            color: #007bff;
-            font-size: 3.2em;
-            margin-bottom: 20px;
+            font-size: 3.5em;
+            margin-bottom: 10px;
         }
-        p {
+        p.tagline {
             font-size: 1.4em;
-            color: #555;
-            max-width: 800px;
-            margin: 0 auto 40px;
+            margin-bottom: 40px;
         }
         .btn {
             display: inline-block;
-            margin: 15px 12px;
-            padding: 16px 35px;
-            font-size: 1.3em;
+            padding: 14px 32px;
+            margin: 10px;
+            font-size: 1.1em;
             text-decoration: none;
-            border-radius: 8px;
+            border-radius: 50px;
             transition: all 0.3s;
         }
-        .btn-primary {
-            background-color: #007bff;
+        .btn-track {
+            background: #28a745;
             color: white;
         }
-        .btn-primary:hover {
-            background-color: #0056b3;
+        .btn-track:hover {
+            background: #218838;
             transform: translateY(-3px);
         }
-        .btn-secondary {
-            background-color: #6c757d;
+        .btn-admin {
+            background: #007bff;
             color: white;
         }
-        .btn-secondary:hover {
-            background-color: #545b62;
+        .btn-admin:hover {
+            background: #0056b3;
             transform: translateY(-3px);
+        }
+        .features {
+            padding: 80px 20px;
+            text-align: center;
+            background: white;
+        }
+        .features-grid {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+        .feature {
+            max-width: 300px;
+        }
+        .feature h3 {
+            color: #007bff;
         }
     </style>
 </head>
 <body>
-    <h1>Welcome to Our Shipping Services</h1>
-    <p>Fast • Reliable • Affordable delivery across Nigeria and beyond.</p>
+    <div class="hero">
+        <h1>Welcome to ShipGlobal</h1>
+        <p class="tagline">Fast • Reliable • Affordable delivery around the globe</p>
+        
+        <a href="/track/" class="btn btn-track">Track Your Shipment</a>
+        <a href="/admin/" class="btn btn-admin">Go to Admin Panel</a>
+    </div>
 
-    <div>
-        <a href="/track/" class="btn btn-secondary">Track Your Shipment</a>
-        <a href="/admin/" class="btn btn-primary">Go to Admin Panel</a>
+    <div class="features">
+        <h2>Why Choose ShipGlobal?</h2>
+        <div class="features-grid">
+            <div class="feature">
+                <h3>🌍 Global Reach</h3>
+                <p>Delivery to over 200 countries and territories</p>
+            </div>
+            <div class="feature">
+                <h3>📦 Real-time Tracking</h3>
+                <p>Track your shipment every step of the way</p>
+            </div>
+            <div class="feature">
+                <h3>⚡ Fast & Secure</h3>
+                <p>Secure handling and competitive delivery times</p>
+            </div>
+        </div>
     </div>
 </body>
 </html>
