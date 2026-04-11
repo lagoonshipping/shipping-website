@@ -54,3 +54,17 @@ class TrackingHistory(models.Model):
 
     class Meta:
         ordering = ['-timestamp']
+from django.utils import timezone
+
+class TrackingHistory(models.Model):
+    shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
+    status = models.CharField(max_length=20, choices=Shipment.STATUS_CHOICES)
+    location = models.CharField(max_length=200)   # e.g. "Lagos Hub", "Dubai Airport", "New York Distribution Center"
+    message = models.TextField(blank=True)
+    timestamp = models.DateTimeField(default=timezone.now)
+
+    def __str__(self):
+        return f"{self.shipment.tracking_number} - {self.status} at {self.location}"
+
+    class Meta:
+        ordering = ['-timestamp']
