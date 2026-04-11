@@ -1,28 +1,21 @@
 from django.shortcuts import render
+from .models import Shipment
 
 def home(request):
     return render(request, 'home.html')
-from django.shortcuts import render, get_object_or_404
-from .models import Shipment
-from django.http import Http404
 
-def track_shipment(request):
-    tracking_number = None
+def track(request):
+    tracking_number = request.GET.get('tracking_number') or request.POST.get('tracking_number')
     shipment = None
-    error = None
+    history = []
 
-    if request.method == 'POST':
-        tracking_number = request.POST.get('tracking_number', '').strip().upper()
-        if tracking_number:
-            try:
-                shipment = get_object_or_404(Shipment, tracking_number=tracking_number)
-            except Http404:
-                error = "No shipment found with this tracking number. Please check and try again."
-        else:
-            error = "Please enter a tracking number."
+    if tracking_number:
+        shipment = Shipment.objects.filter(tracking_number=tracking_number).first()
+        if shipment:
+            history = shipment.history.all()   # This fetches the tracking history
 
     return render(request, 'track.html', {
         'shipment': shipment,
+        'history': history,
         'tracking_number': tracking_number,
-        'error': error,
     })
