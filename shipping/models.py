@@ -1,45 +1,63 @@
+import random
+import string
 from django.db import models
 from django.utils import timezone
 
 class ShippingService(models.Model):
     name = models.CharField(max_length=100)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    estimated_days = models.IntegerField()
+    price = models.DecimalField(max_digits=8, decimal_places=2)
+    estimated_days = models.IntegerField(default=3)
 
     def __str__(self):
         return self.name
 
+    class Meta:
+        verbose_name_plural = "Shipping Services"
+
 class Shipment(models.Model):
+    SERVICE_CHOICES = [
+        ('standard', 'Standard'),
+        ('express', 'Express'),
+        ('overnight', 'Overnight'),
+    ]
+    
     STATUS_CHOICES = [
         ('pending', 'Pending'),
-        ('processing', 'Processing'),
-        ('shipped', 'Shipped'),
         ('in_transit', 'In Transit'),
+        ('shipped', 'Shipped'),
         ('delivered', 'Delivered'),
         ('cancelled', 'Cancelled'),
     ]
 
-    service = models.ForeignKey(ShippingService, on_delete=models.CASCADE)
-    customer_name = models.CharField(max_length=200)
-    customer_number = models.CharField(max_length=20, blank=True)
+    tracking_number = models.CharField(max_length=20, unique=True, editable=False)
+    service = models.ForeignKey(ShippingService, on_delete=models.PROTECT)
+    
+    # Sender Information
+    sender_name = models.CharField(max_length=200)
     sender_address = models.TextField()
+    
+    # Receiver Information
     receiver_name = models.CharField(max_length=200)
     receiver_address = models.TextField()
     receiver_phone = models.CharField(max_length=20)
-    weight = models.DecimalField(max_digits=10, decimal_places=2)
+    receiver_email = models.EmailField(blank=True, null=True)
+    
+    weight = models.DecimalField(max_digits=6, decimal_places=2, default=0.0)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
-    tracking_number = models.CharField(max_length=20, unique=True, blank=True)
+    
     created_at = models.DateTimeField(auto_now_add=True)
-
-    def __str__(self):
-        return f"{self.tracking_number or 'No tracking'} - {self.receiver_name}"
+    updated_at = models.DateTimeField(auto_now=True)
 
     def save(self, *args, **kwargs):
         if not self.tracking_number:
-            import random
-            import string
             self.tracking_number = ''.join(random.choices(string.ascii_uppercase + string.digits, k=12))
         super().save(*args, **kwargs)
+
+    def __str__(self):
+        return f"{self.tracking_number} - {self.receiver_name}"
+
+    class Meta:
+        ordering = ['-created_at']
 
 class TrackingHistory(models.Model):
     shipment = models.ForeignKey(Shipment, on_delete=models.CASCADE, related_name='history')
